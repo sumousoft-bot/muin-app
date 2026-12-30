@@ -651,15 +651,15 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
     const s = 300.0;
     return SizedBox(
       width: s,
-      height: s * 0.84,
+      height: s * 0.86,
       child: Stack(
         alignment: Alignment.topCenter,
         children: [
           Positioned.fill(
-            child: CustomPaint(painter: _PearlRingPainter(gold: c.gold)),
+            child: CustomPaint(painter: _PearlRingPainter(gold: c.gold, dark: c.isDark)),
           ),
           Positioned(
-            top: s * 0.42 - 70,
+            top: s * 0.38 - 70,
             left: 0,
             right: 0,
             child: Column(
@@ -965,19 +965,20 @@ class _MihrabPainter extends CustomPainter {
 /// حلقة اللؤلؤ والشرّابة مرسومة بالكود: لؤلؤ كرويّ بتدرّج وإضاءة، حلقة ذهبية،
 /// وشرّابة حريرية تنزل من طربوشها. لا قصّ من صورة، فلا حواف مقطوعة ولا ضباب.
 class _PearlRingPainter extends CustomPainter {
-  _PearlRingPainter({required this.gold});
+  _PearlRingPainter({required this.gold, this.dark = false});
 
   final Color gold;
+  final bool dark;
 
   static const int _pearls = 24;
 
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.width;
-    final center = Offset(s / 2, s * 0.42);
-    final rPearl = s * 0.339;
-    final rGold = s * 0.300;
-    final pearlR = s * 0.0358;
+    final center = Offset(s / 2, s * 0.38);
+    final rGold = s * 0.310;
+    final pearlR = s * 0.0212;
+    final rPearl = rGold + s * 0.0060;
     final gL = Color.lerp(gold, Colors.white, 0.58)!;
     final gD = Color.lerp(gold, const Color(0xFF6B4A18), 0.42)!;
 
@@ -987,11 +988,13 @@ class _PearlRingPainter extends CustomPainter {
       center,
       rGold - s * 0.008,
       Paint()
-        ..shader = const RadialGradient(
-          center: Alignment(-0.30, -0.42),
+        ..shader = RadialGradient(
+          center: const Alignment(-0.30, -0.42),
           radius: 1.02,
-          colors: [Colors.white, Color(0xFFF6F9FC), Color(0xFFE6EDF5)],
-          stops: [0.0, 0.58, 1.0],
+          colors: dark
+              ? const [Color(0xFFF3F7FC), Color(0xFFE7EEF7), Color(0xFFD4E0EE)]
+              : const [Colors.white, Color(0xFFF6F9FC), Color(0xFFE6EDF5)],
+          stops: const [0.0, 0.58, 1.0],
         ).createShader(discRect),
     );
 
@@ -1034,62 +1037,63 @@ class _PearlRingPainter extends CustomPainter {
         Offset(math.cos(capAngle), math.sin(capAngle)) * (rGold + s * 0.019);
     canvas.save();
     canvas.translate(cap.dx, cap.dy);
-    canvas.rotate(-0.26);
+    canvas.rotate(-0.285);
     _tassel(canvas, s, gL, gD);
     canvas.restore();
   }
 
   void _pearl(Canvas canvas, Offset p, double r) {
-    // ظل ناعم يفصل اللؤلؤة عن جارتها (تدرّج بلا MaskFilter: أرخص وأحدّ).
-    final shadowRect = Rect.fromCircle(center: p + Offset(r * 0.10, r * 0.26), radius: r * 1.06);
+    // ظل صغير أسفل اليمين يفصل اللؤلؤة عن جارتها (تدرّج بلا MaskFilter).
+    final sh = p + Offset(r * 0.16, r * 0.30);
     canvas.drawCircle(
-      p + Offset(r * 0.10, r * 0.26),
-      r * 1.06,
+      sh,
+      r * 1.22,
       Paint()
-        ..shader = const RadialGradient(
-          colors: [Color(0x55384A61), Color(0x00384A61)],
-          stops: [0.62, 1.0],
-        ).createShader(shadowRect),
+        ..shader = RadialGradient(
+          colors: [const Color(0x4A2E4258), const Color(0x002E4258)],
+          stops: const [0.55, 1.0],
+        ).createShader(Rect.fromCircle(center: sh, radius: r * 1.22)),
     );
-    // جسم اللؤلؤة: لمعة علوية وظل أزرق رمادي في الحافة.
+    // جسم اللؤلؤة: لؤلؤة كرويّة، لمعة أعلى اليسار وظل أزرق رمادي على الحافة.
     canvas.drawCircle(
       p,
       r,
       Paint()
         ..shader = const RadialGradient(
-          center: Alignment(-0.42, -0.52),
-          radius: 1.00,
+          center: Alignment(-0.40, -0.46),
+          radius: 0.95,
           colors: [
             Colors.white,
-            Color(0xFFF8FBFE),
-            Color(0xFFCFDCE9),
-            Color(0xFF7E93AB),
+            Color(0xFFFBFDFF),
+            Color(0xFFE3EBF5),
+            Color(0xFFB9C8D8),
+            Color(0xFF8B9FB6),
           ],
-          stops: [0.0, 0.30, 0.68, 1.0],
+          stops: [0.0, 0.26, 0.56, 0.82, 1.0],
         ).createShader(Rect.fromCircle(center: p, radius: r)),
     );
-    // لمعة صغيرة حادّة.
+    // لمعة حادّة صغيرة.
     canvas.drawCircle(
-      p + Offset(-r * 0.36, -r * 0.44),
-      r * 0.175,
-      Paint()..color = Colors.white,
+      p + Offset(-r * 0.34, -r * 0.40),
+      r * 0.30,
+      Paint()..color = Colors.white.withValues(alpha: 0.95),
     );
-    // انعكاس ضوء في الأسفل (تدرّج خفيف).
-    final bounce = Rect.fromCircle(center: p + Offset(r * 0.10, r * 0.50), radius: r * 0.44);
+    // انعكاس ضوء خفيف في الأسفل.
+    final b = p + Offset(r * 0.12, r * 0.46);
     canvas.drawCircle(
-      p + Offset(r * 0.10, r * 0.50),
-      r * 0.44,
+      b,
+      r * 0.36,
       Paint()
-        ..shader = const RadialGradient(
-          colors: [Color(0x66FFFFFF), Color(0x00FFFFFF)],
-        ).createShader(bounce),
+        ..shader = RadialGradient(
+          colors: [Colors.white.withValues(alpha: 0.42), Colors.white.withValues(alpha: 0.0)],
+        ).createShader(Rect.fromCircle(center: b, radius: r * 0.36)),
     );
   }
 
   void _tassel(Canvas canvas, double s, Color gL, Color gD) {
-    const navy = Color(0xFF12294C);
-    const navyMid = Color(0xFF1E3F70);
-    const navyHi = Color(0xFF3A6A9C);
+    final navy = dark ? const Color(0xFF24405F) : const Color(0xFF12294C);
+    final navyMid = dark ? const Color(0xFF325A85) : const Color(0xFF1E3F70);
+    final navyHi = dark ? const Color(0xFF6C9AC8) : const Color(0xFF3A6A9C);
 
     // الطربوش: قبة ذهبية ضيقة القاع، تجلس على حلقة السبحة.
     final bell = Path()
@@ -1147,9 +1151,9 @@ class _PearlRingPainter extends CustomPainter {
 
     // الخيوط.
     final topY = s * 0.035;
-    final botY = s * 0.385;
-    final wTop = s * 0.0145;
-    final wBot = s * 0.0600;
+    final botY = s * 0.360;
+    final wTop = s * 0.0140;
+    final wBot = s * 0.0950;
 
     canvas.drawOval(
       Rect.fromCenter(
@@ -1163,9 +1167,9 @@ class _PearlRingPainter extends CustomPainter {
 
     final body = Path()
       ..moveTo(-wTop, topY)
-      ..cubicTo(-wTop - s * 0.006, s * 0.105, -wBot * 0.90, s * 0.200, -wBot, botY)
-      ..quadraticBezierTo(0, botY + s * 0.012, wBot, botY)
-      ..cubicTo(wBot * 0.92, s * 0.200, wTop + s * 0.005, s * 0.105, wTop, topY)
+      ..cubicTo(-wTop - s * 0.008, botY * 0.30, -wBot * 0.86, botY * 0.62, -wBot, botY)
+      ..quadraticBezierTo(0, botY + s * 0.014, wBot, botY)
+      ..cubicTo(wBot * 0.88, botY * 0.62, wTop + s * 0.007, botY * 0.30, wTop, topY)
       ..close();
     canvas.drawPath(
       body,
@@ -1173,7 +1177,7 @@ class _PearlRingPainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [navyMid, navy, const Color(0xFF0C1B33)],
+          colors: [navyMid, navy, dark ? const Color(0xFF17293D) : const Color(0xFF0C1B33)],
           stops: const [0.0, 0.55, 1.0],
         ).createShader(Rect.fromLTWH(-wBot, topY, wBot * 2, botY - topY)),
     );
@@ -1186,7 +1190,7 @@ class _PearlRingPainter extends CustomPainter {
       final bend = (t - 0.5) * s * 0.012;
       final path = Path()
         ..moveTo(x0, topY)
-        ..cubicTo(x0 + bend * 0.4, s * 0.110, x1 - bend, s * 0.200, x1, botY);
+        ..cubicTo(x0 + bend * 0.4, botY * 0.32, x1 - bend, botY * 0.64, x1, botY);
       final shade = i.isEven ? navyHi : (i % 3 == 0 ? navyMid : navy);
       canvas.drawPath(
         path,
@@ -1200,5 +1204,5 @@ class _PearlRingPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _PearlRingPainter old) => old.gold != gold;
+  bool shouldRepaint(covariant _PearlRingPainter old) => old.gold != gold || old.dark != dark;
 }
