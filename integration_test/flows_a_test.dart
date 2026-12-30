@@ -221,26 +221,50 @@ void main() {
     },
   );
 
-  testWidgets(
-    'رحلة ٢: أزرار ٣٣ و١٠٠ وإعادة وفضل الذكر وتغيير الذكر والأذكار',
-    timeout: const Timeout(Duration(minutes: 5)),
-    (tester) async {
-      await openApp(tester);
-      await tapText(tester, 'السبحة');
-      await tapText(tester, 'العداد');
-      await settle(tester, 300);
+  /// يفتح تبويب العداد في السبحة من الرئيسية.
+  Future<void> openCounter(WidgetTester tester) async {
+    await openApp(tester);
+    await tapText(tester, 'السبحة');
+    await tapText(tester, 'العداد');
+    await settle(tester, 300);
+  }
 
-      // أزرار الهدف الثلاثة كلها.
+  Future<void> openAdhkar(WidgetTester tester) async {
+    await openApp(tester);
+    await tapText(tester, 'السبحة');
+    await tapText(tester, 'الأذكار');
+    await settle(tester, 800);
+  }
+
+  testWidgets(
+    'زر ٣٣ يضبط الهدف',
+    timeout: const Timeout(Duration(minutes: 2)),
+    (tester) async {
+      await openCounter(tester);
       await tapText(tester, '33');
       expect(AppState.instance.tasbihTarget, 33, reason: 'زر ٣٣ لا يضبط الهدف');
+    },
+  );
+
+  testWidgets(
+    'زر ١٠٠ يضبط الهدف',
+    timeout: const Timeout(Duration(minutes: 2)),
+    (tester) async {
+      await openCounter(tester);
       await tapText(tester, '100');
       expect(
         AppState.instance.tasbihTarget,
         100,
         reason: 'زر ١٠٠ لا يضبط الهدف',
       );
+    },
+  );
 
-      // ضغطة تسبيح ثم «إعادة».
+  testWidgets(
+    'زر إعادة يصفّر العداد',
+    timeout: const Timeout(Duration(minutes: 2)),
+    (tester) async {
+      await openCounter(tester);
       await tester.ensureVisible(find.text('اضغط للتسبيح'));
       await settle(tester, 250);
       await tester.tap(find.text('اضغط للتسبيح'), warnIfMissed: false);
@@ -256,18 +280,36 @@ void main() {
         0,
         reason: 'زر إعادة لا يصفّر العداد',
       );
+    },
+  );
 
-      // «فضل الذكر» يُفتح ويعرض الحديث.
-      await tapText(tester, 'فضل الذكر');
-      await settle(tester, 400);
-      expect(
-        find.byIcon(Icons.keyboard_arrow_down_rounded),
-        findsNothing,
-        reason: 'فضل الذكر لم يُفتح',
-      );
+  testWidgets('فضل الذكر يُفتح', timeout: const Timeout(Duration(minutes: 2)), (
+    tester,
+  ) async {
+    await openCounter(tester);
+    expect(
+      find.byIcon(Icons.keyboard_arrow_down_rounded),
+      findsWidgets,
+      reason: 'فضل الذكر مطويّ في البداية',
+    );
+    await tapText(tester, 'فضل الذكر');
+    await settle(tester, 400);
+    expect(
+      find.byIcon(Icons.keyboard_arrow_down_rounded),
+      findsNothing,
+      reason: 'فضل الذكر لم يُفتح',
+    );
+  });
 
-      // «تغيير الذكر» يبدّل الذكر ويصفّر العداد.
-      final beforeTarget = AppState.instance.tasbihTarget;
+  testWidgets(
+    'تغيير الذكر يبدّل ويصفّر',
+    timeout: const Timeout(Duration(minutes: 2)),
+    (tester) async {
+      await openCounter(tester);
+      await tester.ensureVisible(find.text('اضغط للتسبيح'));
+      await settle(tester, 200);
+      await tester.tap(find.text('اضغط للتسبيح'), warnIfMissed: false);
+      await settle(tester);
       await tapText(tester, 'تغيير الذكر');
       await settle(tester, 400);
       expect(
@@ -275,25 +317,35 @@ void main() {
         0,
         reason: 'تغيير الذكر لا يصفّر العداد',
       );
-      final afterTarget = AppState.instance.tasbihTarget;
-      // الذكر الجديد قد يكون له نفس الهدف؛ المهم أن العداد صُفّر والزر ما زال يعمل.
-      expect(afterTarget, greaterThan(0));
+      expect(AppState.instance.tasbihTarget, greaterThan(0));
       expect(find.text('تغيير الذكر'), findsWidgets);
+    },
+  );
 
-      // شاشة الأذكار: تُفتح، البحث يعمل، باب يُفتح ويُضغط ذكر فيه.
-      await tapText(tester, 'الأذكار');
-      await settle(tester, 700);
+  testWidgets(
+    'شاشة الأذكار تُفتح والبحث يعمل',
+    timeout: const Timeout(Duration(minutes: 2)),
+    (tester) async {
+      await openAdhkar(tester);
       expect(
         find.byType(TextField),
         findsWidgets,
         reason: 'لم تُفتح شاشة الأذكار',
       );
       await tester.enterText(find.byType(TextField).first, 'الله');
-      await settle(tester, 500);
+      await settle(tester, 600);
+      expect(find.byType(TextField), findsWidgets);
       await tester.enterText(find.byType(TextField).first, '');
-      await settle(tester, 500);
+      await settle(tester, 600);
+    },
+  );
+
+  testWidgets(
+    'باب في الأذكار يُفتح وضغط الذكر يُحتسب',
+    timeout: const Timeout(Duration(minutes: 2)),
+    (tester) async {
+      await openAdhkar(tester);
       final store = AdhkarStore.instance;
-      // نفس منطق الشاشة: أول مجموعة فيها أبواب، ثم أول باب فيها.
       final group = store.groups.firstWhere(
         (g) => store.sectionsOf(g).isNotEmpty,
       );
@@ -306,7 +358,6 @@ void main() {
         findsWidgets,
         reason: 'لم تُفتح شاشة الباب',
       );
-      // نضغط الذكر الأول بعدد ضغطاته المطلوب حتى يُحتسب.
       final tapsNeeded = section.items.first.count.clamp(1, 6);
       for (var i = 0; i < tapsNeeded; i++) {
         await tester.tap(find.byType(MuinCard).first, warnIfMissed: false);
@@ -317,8 +368,6 @@ void main() {
         greaterThan(doneBefore),
         reason: 'ضغط الذكر لا يُحتسب',
       );
-      await back(tester);
-      await settle(tester, 400);
     },
   );
 }
