@@ -1040,15 +1040,18 @@ class _PearlRingPainter extends CustomPainter {
   }
 
   void _pearl(Canvas canvas, Offset p, double r) {
-    // ظل ناعم يفصل اللؤلؤة عن جارتها.
+    // ظل ناعم يفصل اللؤلؤة عن جارتها (تدرّج بلا MaskFilter: أرخص وأحدّ).
+    final shadowRect = Rect.fromCircle(center: p + Offset(r * 0.10, r * 0.26), radius: r * 1.06);
     canvas.drawCircle(
-      p + Offset(r * 0.10, r * 0.22),
-      r * 0.94,
+      p + Offset(r * 0.10, r * 0.26),
+      r * 1.06,
       Paint()
-        ..color = const Color(0xFF3A4C63).withValues(alpha: 0.18)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.20),
+        ..shader = const RadialGradient(
+          colors: [Color(0x55384A61), Color(0x00384A61)],
+          stops: [0.62, 1.0],
+        ).createShader(shadowRect),
     );
-    // جسم اللؤلؤة: لؤلؤة حقيقية — لمعة علوية وظل أزرق رمادي في الحافة.
+    // جسم اللؤلؤة: لمعة علوية وظل أزرق رمادي في الحافة.
     canvas.drawCircle(
       p,
       r,
@@ -1069,17 +1072,17 @@ class _PearlRingPainter extends CustomPainter {
     canvas.drawCircle(
       p + Offset(-r * 0.36, -r * 0.44),
       r * 0.175,
-      Paint()
-        ..color = Colors.white
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.015),
+      Paint()..color = Colors.white,
     );
-    // انعكاس ضوء في الأسفل.
-    canvas.drawOval(
-      Rect.fromCenter(
-          center: p + Offset(r * 0.10, r * 0.48), width: r * 0.95, height: r * 0.55),
+    // انعكاس ضوء في الأسفل (تدرّج خفيف).
+    final bounce = Rect.fromCircle(center: p + Offset(r * 0.10, r * 0.50), radius: r * 0.44);
+    canvas.drawCircle(
+      p + Offset(r * 0.10, r * 0.50),
+      r * 0.44,
       Paint()
-        ..color = Colors.white.withValues(alpha: 0.30)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.12),
+        ..shader = const RadialGradient(
+          colors: [Color(0x66FFFFFF), Color(0x00FFFFFF)],
+        ).createShader(bounce),
     );
   }
 
