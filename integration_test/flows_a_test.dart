@@ -236,35 +236,22 @@ void main() {
     await settle(tester, 800);
   }
 
+  // ثلاث مجموعات فقط: كل مجموعة تفتح التطبيق مرة واحدة (إعادة التشغيل على
+  // المحاكي تستهلك الذاكرة، وكثرة التشغيل هي ما كان يُسقط الاختبار الأخير).
   testWidgets(
-    'زر ٣٣ يضبط الهدف',
-    timeout: const Timeout(Duration(minutes: 2)),
+    'أزرار العداد: ٣٣ و١٠٠ وإعادة',
+    timeout: const Timeout(Duration(minutes: 3)),
     (tester) async {
       await openCounter(tester);
       await tapText(tester, '33');
       expect(AppState.instance.tasbihTarget, 33, reason: 'زر ٣٣ لا يضبط الهدف');
-    },
-  );
-
-  testWidgets(
-    'زر ١٠٠ يضبط الهدف',
-    timeout: const Timeout(Duration(minutes: 2)),
-    (tester) async {
-      await openCounter(tester);
       await tapText(tester, '100');
       expect(
         AppState.instance.tasbihTarget,
         100,
         reason: 'زر ١٠٠ لا يضبط الهدف',
       );
-    },
-  );
 
-  testWidgets(
-    'زر إعادة يصفّر العداد',
-    timeout: const Timeout(Duration(minutes: 2)),
-    (tester) async {
-      await openCounter(tester);
       await tester.ensureVisible(find.text('اضغط للتسبيح'));
       await settle(tester, 250);
       await tester.tap(find.text('اضغط للتسبيح'), warnIfMissed: false);
@@ -283,29 +270,24 @@ void main() {
     },
   );
 
-  testWidgets('فضل الذكر يُفتح', timeout: const Timeout(Duration(minutes: 2)), (
-    tester,
-  ) async {
-    await openCounter(tester);
-    expect(
-      find.byIcon(Icons.keyboard_arrow_down_rounded),
-      findsWidgets,
-      reason: 'فضل الذكر مطويّ في البداية',
-    );
-    await tapText(tester, 'فضل الذكر');
-    await settle(tester, 400);
-    expect(
-      find.byIcon(Icons.keyboard_arrow_down_rounded),
-      findsNothing,
-      reason: 'فضل الذكر لم يُفتح',
-    );
-  });
-
   testWidgets(
-    'تغيير الذكر يبدّل ويصفّر',
-    timeout: const Timeout(Duration(minutes: 2)),
+    'فضل الذكر وتغيير الذكر',
+    timeout: const Timeout(Duration(minutes: 3)),
     (tester) async {
       await openCounter(tester);
+      expect(
+        find.byIcon(Icons.keyboard_arrow_down_rounded),
+        findsWidgets,
+        reason: 'فضل الذكر مطويّ في البداية',
+      );
+      await tapText(tester, 'فضل الذكر');
+      await settle(tester, 400);
+      expect(
+        find.byIcon(Icons.keyboard_arrow_down_rounded),
+        findsNothing,
+        reason: 'فضل الذكر لم يُفتح',
+      );
+
       await tester.ensureVisible(find.text('اضغط للتسبيح'));
       await settle(tester, 200);
       await tester.tap(find.text('اضغط للتسبيح'), warnIfMissed: false);
@@ -323,8 +305,8 @@ void main() {
   );
 
   testWidgets(
-    'شاشة الأذكار تُفتح والبحث يعمل',
-    timeout: const Timeout(Duration(minutes: 2)),
+    'الأذكار: الشاشة والبحث وباب يُضغط فيه',
+    timeout: const Timeout(Duration(minutes: 3)),
     (tester) async {
       await openAdhkar(tester);
       expect(
@@ -337,14 +319,7 @@ void main() {
       expect(find.byType(TextField), findsWidgets);
       await tester.enterText(find.byType(TextField).first, '');
       await settle(tester, 600);
-    },
-  );
 
-  testWidgets(
-    'باب في الأذكار يُفتح وضغط الذكر يُحتسب',
-    timeout: const Timeout(Duration(minutes: 2)),
-    (tester) async {
-      await openAdhkar(tester);
       final store = AdhkarStore.instance;
       final group = store.groups.firstWhere(
         (g) => store.sectionsOf(g).isNotEmpty,
