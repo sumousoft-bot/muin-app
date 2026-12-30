@@ -649,7 +649,7 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
     const s = 300.0;
     return SizedBox(
       width: s,
-      height: s * 0.86,
+      height: s * 0.88,
       child: Stack(
         alignment: Alignment.topCenter,
         children: [
@@ -957,15 +957,15 @@ class _PearlRingPainter extends CustomPainter {
 
   final Color gold;
 
-  static const int _pearls = 30;
+  static const int _pearls = 24;
 
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.width;
     final center = Offset(s / 2, s * 0.42);
-    final rPearl = s * 0.350;
+    final rPearl = s * 0.339;
     final rGold = s * 0.300;
-    final pearlR = s * 0.0355;
+    final pearlR = s * 0.0325;
     final gL = Color.lerp(gold, Colors.white, 0.58)!;
     final gD = Color.lerp(gold, const Color(0xFF6B4A18), 0.42)!;
 
@@ -1006,9 +1006,12 @@ class _PearlRingPainter extends CustomPainter {
         ..color = Colors.white.withValues(alpha: 0.70),
     );
 
-    // اللؤلؤ: قوس مفتوح عند اليمين حيث الشرّابة.
+    // اللؤلؤ: خيط مفتوح من أسفل اليسار، يعلو فوق القوس، وينتهي عند الطربوش،
+    // مع فجوة صغيرة عند ١٢ حيث يظهر الخيط الذهبي وحده (كما في مرجع المستخدم).
     for (var i = 0; i < _pearls; i++) {
-      final deg = 26.0 + i * (308.0 / (_pearls - 1));
+      final deg = 136.0 + i * (240.0 / (_pearls - 1));
+      final norm = deg % 360.0;
+      if ((norm - 270.0).abs() < 13.0) continue;
       final a = deg * math.pi / 180.0;
       _pearl(canvas, center + Offset(math.cos(a), math.sin(a)) * rPearl, pearlR);
     }
@@ -1019,7 +1022,7 @@ class _PearlRingPainter extends CustomPainter {
         Offset(math.cos(capAngle), math.sin(capAngle)) * (rGold + s * 0.019);
     canvas.save();
     canvas.translate(cap.dx, cap.dy);
-    canvas.rotate(-0.10);
+    canvas.rotate(-0.26);
     _tassel(canvas, s, gL, gD);
     canvas.restore();
   }
@@ -1129,9 +1132,9 @@ class _PearlRingPainter extends CustomPainter {
 
     // الخيوط.
     final topY = s * 0.035;
-    final botY = s * 0.345;
-    final wTop = s * 0.0135;
-    final wBot = s * 0.0475;
+    final botY = s * 0.360;
+    final wTop = s * 0.0145;
+    final wBot = s * 0.0600;
 
     canvas.drawOval(
       Rect.fromCenter(
