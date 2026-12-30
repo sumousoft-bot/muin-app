@@ -545,7 +545,7 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
                   Text('اضغط للتسبيح',
                       style: TextStyle(
                           fontFamily: 'Plex',
-                          fontSize: 16.5,
+                          fontSize: 18,
                           height: 1.2,
                           fontWeight: FontWeight.w700,
                           color: Colors.white)),
@@ -648,7 +648,7 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
   }
 
   Widget _pearlRing(AppColors c, int done, int target) {
-    const s = 300.0;
+    const s = 330.0;
     return SizedBox(
       width: s,
       height: s * 0.86,
@@ -667,7 +667,7 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
                 Text('$done',
                     style: TextStyle(
                         fontFamily: 'Plex',
-                        fontSize: 90,
+                        fontSize: 100,
                         height: 1.0,
                         fontWeight: FontWeight.w700,
                         color: c.isDark ? c.deep : const Color(0xFF12365F),
