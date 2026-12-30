@@ -9,6 +9,7 @@ import 'package:muin/main.dart';
 import 'package:muin/prayer_times.dart';
 import 'package:muin/services/adhan_scheduler.dart';
 import 'package:muin/services/cities.dart';
+import 'package:muin/services/adhkar_store.dart';
 
 /// يمشي على التطبيق كما يمشي المستخدم: كل زر يُضغط، وكل شاشة تُفتح وتُغلق.
 void main() {
@@ -164,5 +165,67 @@ void main() {
     await settle(tester);
     expect(find.text('التنبيهات'), findsOneWidget);
     await back(tester);
+  });
+
+  testWidgets('رحلة ٢: أزرار ٣٣ و١٠٠ وإعادة وفضل الذكر وتغيير الذكر والأذكار',
+      timeout: const Timeout(Duration(minutes: 5)), (tester) async {
+    await openApp(tester);
+    await tapText(tester, 'السبحة');
+    await tapText(tester, 'العداد');
+    await settle(tester, 300);
+
+    // أزرار الهدف الثلاثة كلها.
+    await tapText(tester, '33');
+    expect(AppState.instance.tasbihTarget, 33, reason: 'زر ٣٣ لا يضبط الهدف');
+    await tapText(tester, '100');
+    expect(AppState.instance.tasbihTarget, 100, reason: 'زر ١٠٠ لا يضبط الهدف');
+
+    // ضغطة تسبيح ثم «إعادة».
+    await tester.ensureVisible(find.text('اضغط للتسبيح'));
+    await settle(tester, 250);
+    await tester.tap(find.text('اضغط للتسبيح'), warnIfMissed: false);
+    await settle(tester);
+    expect(AppState.instance.tasbihCount, greaterThan(0), reason: 'العداد لا يزيد');
+    await tapText(tester, 'إعادة');
+    expect(AppState.instance.tasbihCount, 0, reason: 'زر إعادة لا يصفّر العداد');
+
+    // «فضل الذكر» يُفتح ويعرض الحديث.
+    await tapText(tester, 'فضل الذكر');
+    await settle(tester, 400);
+    expect(find.byIcon(Icons.keyboard_arrow_down_rounded), findsNothing,
+        reason: 'فضل الذكر لم يُفتح');
+
+    // «تغيير الذكر» يبدّل الذكر ويصفّر العداد.
+    final beforeTarget = AppState.instance.tasbihTarget;
+    await tapText(tester, 'تغيير الذكر');
+    await settle(tester, 400);
+    expect(AppState.instance.tasbihCount, 0, reason: 'تغيير الذكر لا يصفّر العداد');
+    final afterTarget = AppState.instance.tasbihTarget;
+    // الذكر الجديد قد يكون له نفس الهدف؛ المهم أن العداد صُفّر والزر ما زال يعمل.
+    expect(afterTarget, greaterThan(0));
+    expect(find.text('تغيير الذكر'), findsWidgets);
+
+    // شاشة الأذكار: تُفتح، البحث يعمل، باب يُفتح ويُضغط ذكر فيه.
+    await tapText(tester, 'الأذكار');
+    await settle(tester, 700);
+    expect(find.byType(TextField), findsWidgets, reason: 'لم تُفتح شاشة الأذكار');
+    await tester.enterText(find.byType(TextField).first, 'الله');
+    await settle(tester, 500);
+    await tester.enterText(find.byType(TextField).first, '');
+    await settle(tester, 500);
+    final store = AdhkarStore.instance;
+    final section = store.sections.first;
+    final doneBefore = store.doneOf(section);
+    await tester.tap(find.text(section.title).first, warnIfMissed: false);
+    await settle(tester, 700);
+    // نضغط الذكر الأول بعدد ضغطاته المطلوب حتى يُحتسب.
+    final tapsNeeded = section.items.first.count.clamp(1, 5);
+    for (var i = 0; i < tapsNeeded; i++) {
+      await tester.tap(find.byType(MuinCard).first, warnIfMissed: false);
+      await settle(tester, 200);
+    }
+    expect(store.doneOf(section), greaterThan(doneBefore), reason: 'ضغط الذكر لا يُحتسب');
+    await back(tester);
+    await settle(tester, 400);
   });
 }

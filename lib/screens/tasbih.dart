@@ -114,7 +114,7 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
                     children: [
                       const SizedBox(height: 6),
                       _tabs(c),
-                      const SizedBox(height: 58),
+                      const SizedBox(height: 40),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: Insets.screen),
                         child: tab == 0
@@ -777,14 +777,11 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
       children: [
         card,
         Positioned(
-          top: -57,
+          top: -39,
           child: IgnorePointer(
             child: CustomPaint(
-              size: const Size(134, 58),
-              painter: _MihrabPainter(
-                gold: c.gold,
-                cream: Color.lerp(c.gold, Colors.white, 0.55)!,
-              ),
+              size: const Size(86, 40),
+              painter: _FinialPainter(gold: c.gold),
             ),
           ),
         ),
@@ -984,7 +981,7 @@ class _WaveLinePainter extends CustomPainter {
       p,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.1
+        ..strokeWidth = 3.4
         ..strokeCap = StrokeCap.round
         ..shader = LinearGradient(
           colors: [
@@ -999,6 +996,61 @@ class _WaveLinePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _WaveLinePainter old) => old.gold != gold;
+}
+
+/// زخرفة تاج صغيرة مرصّعة فوق بطاقة العداد (كما في مرجعه).
+class _FinialPainter extends CustomPainter {
+  _FinialPainter({required this.gold});
+
+  final Color gold;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final stroke = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..color = gold;
+    final soft = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0
+      ..color = gold.withValues(alpha: 0.55);
+
+    // قوس صغير مدبّب.
+    final arch = Path()
+      ..moveTo(w * 0.5, h * 0.16)
+      ..cubicTo(w * 0.62, h * 0.44, w * 0.80, h * 0.62, w * 0.90, h)
+      ..lineTo(w * 0.10, h)
+      ..cubicTo(w * 0.20, h * 0.62, w * 0.38, h * 0.44, w * 0.5, h * 0.16);
+    canvas.drawPath(arch, stroke);
+    canvas.drawPath(
+      Path()
+        ..moveTo(w * 0.5, h * 0.24)
+        ..cubicTo(w * 0.60, h * 0.48, w * 0.74, h * 0.66, w * 0.82, h)
+        ..lineTo(w * 0.18, h)
+        ..cubicTo(w * 0.26, h * 0.66, w * 0.40, h * 0.48, w * 0.5, h * 0.24),
+      soft,
+    );
+
+    // مرصّة عند القمة: معيّن صغير ونقطة فوقه.
+    final top = Offset(w * 0.5, h * 0.10);
+    canvas.drawCircle(top, 2.4, Paint()..color = gold);
+    final diamond = Path()
+      ..moveTo(w * 0.5, h * 0.02)
+      ..lineTo(w * 0.5 + 3.2, h * 0.10)
+      ..lineTo(w * 0.5, h * 0.18)
+      ..lineTo(w * 0.5 - 3.2, h * 0.10)
+      ..close();
+    canvas.drawPath(diamond, stroke..strokeWidth = 1.1);
+    canvas.drawPath(diamond, Paint()..color = gold.withValues(alpha: 0.18));
+    // لمسة ذهبية على كتفَي القوس.
+    canvas.drawCircle(Offset(w * 0.24, h * 0.74), 1.6, Paint()..color = gold.withValues(alpha: 0.8));
+    canvas.drawCircle(Offset(w * 0.76, h * 0.74), 1.6, Paint()..color = gold.withValues(alpha: 0.8));
+  }
+
+  @override
+  bool shouldRepaint(covariant _FinialPainter old) => old.gold != gold;
 }
 
 /// زخرفة خلفية باهتة جداً داخل البطاقة (كما في مرجعه).
