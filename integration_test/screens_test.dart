@@ -34,6 +34,7 @@ void main() {
     bool settle = false,
     TextDirection dir = TextDirection.rtl,
     String accent = 'blue',
+    bool counterTab = false,
   }) async {
     final palette = AppColors.of(accent, dark);
     final bg = palette.bg;
@@ -54,6 +55,14 @@ void main() {
     }
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 200));
+    }
+    if (counterTab) {
+      await tester.tap(find.text('العداد'));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 500)));
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
     }
     await binding.takeScreenshot(name);
   }
@@ -89,6 +98,8 @@ void main() {
 
     await shoot(tester, 'tasbih-light', const TasbihScreen());
     await shoot(tester, 'tasbih-dark', const TasbihScreen(), dark: true);
+    await shoot(tester, 'tasbih-counter-light', const TasbihScreen(), counterTab: true);
+    await shoot(tester, 'tasbih-counter-dark', const TasbihScreen(), dark: true, counterTab: true);
 
     await shoot(tester, 'qibla-light', const QiblaScreen(), settle: true);
     await shoot(tester, 'qibla-dark', const QiblaScreen(), dark: true, settle: true);

@@ -175,11 +175,17 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
               ],
             ),
           ),
-          Container(height: 1.4, color: c.gold.withValues(alpha: 0.55)),
-          SizedBox(
-            height: 18,
-            width: double.infinity,
-            child: Image.asset('assets/sebha/wave.jpg', fit: BoxFit.fill),
+          Container(
+            height: 2.2,
+            margin: const EdgeInsets.symmetric(horizontal: 18),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(2),
+              gradient: LinearGradient(colors: [
+                c.gold.withValues(alpha: 0.0),
+                c.gold.withValues(alpha: 0.85),
+                c.gold.withValues(alpha: 0.0),
+              ]),
+            ),
           ),
         ],
       ),
@@ -230,7 +236,7 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
           Align(
             alignment: Alignment.topCenter,
             child: CustomPaint(
-              size: const Size(150, 74),
+              size: const Size(126, 84),
               painter: _MihrabPainter(gold: c.gold, cream: Color.lerp(c.hdrMid, Colors.white, 0.86)!),
             ),
           ),
@@ -450,13 +456,19 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
             height: 142,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: RadialGradient(colors: [
-                Color.lerp(c.card, Colors.white, c.isDark ? 0.82 : 0.35)!,
-                Color.lerp(c.tint, Colors.white, c.isDark ? 0.70 : 0.25)!,
-              ]),
+              gradient: RadialGradient(colors: c.isDark
+                  ? [
+                      Color.lerp(c.card, Colors.white, 0.10)!,
+                      Color.lerp(c.card, Colors.black, 0.42)!,
+                    ]
+                  : [
+                      Color.lerp(c.card, Colors.white, 0.35)!,
+                      Color.lerp(c.tint, Colors.white, 0.25)!,
+                    ]),
               border: Border.all(
-                  color: (c.isDark ? Color.lerp(c.primary, Colors.white, 0.30)! : c.primary)
-                      .withValues(alpha: 0.85),
+                  color: (c.isDark
+                          ? c.gold.withValues(alpha: 0.75)
+                          : c.primary.withValues(alpha: 0.85)),
                   width: 3),
               boxShadow: [
                 BoxShadow(
@@ -474,7 +486,7 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
                         fontSize: 52,
                         height: 1.0,
                         fontWeight: FontWeight.w700,
-                        color: c.isDark ? c.deep : c.primary,
+                        color: c.isDark ? c.ink : c.primary,
                         fontFeatures: const [FontFeature.tabularFigures()])),
                 const SizedBox(height: 4),
                 GestureDetector(
@@ -482,14 +494,15 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.refresh_rounded, size: 15, color: c.accent),
+                      Icon(Icons.refresh_rounded,
+                          size: 15, color: c.isDark ? c.ink2 : c.accent),
                       const SizedBox(width: 4),
                       Text(S.t('reset_word'),
                           style: TextStyle(
                               fontFamily: 'Plex',
                               fontSize: 12.5,
                               fontWeight: FontWeight.w600,
-                              color: c.accent)),
+                              color: c.isDark ? c.ink2 : c.accent)),
                     ],
                   ),
                 ),
@@ -618,47 +631,33 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
   }
 
   Widget _plainDhikr(AppColors c, _Dhikr dhikr) {
-    return Text(dhikr.text,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-            fontFamily: 'Amiri',
-            fontSize: 25,
-            height: 1.6,
-            fontWeight: FontWeight.w700,
-            color: c.primary));
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(dhikr.text,
+          maxLines: 1,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+              fontFamily: 'Amiri',
+              fontSize: 23,
+              height: 1.5,
+              fontWeight: FontWeight.w700,
+              color: c.isDark ? c.deep : const Color(0xFF12365F))),
+    );
   }
 
   Widget _pearlRing(AppColors c, int done, int target) {
-    const w = 244.0;
-    const h = 182.0;
+    const s = 300.0;
     return SizedBox(
-      width: 262,
-      height: 202,
+      width: s,
+      height: s * 0.86,
       child: Stack(
-        clipBehavior: Clip.none,
         alignment: Alignment.topCenter,
         children: [
-          Positioned(
-            top: 0,
-            child: Image.asset('assets/sebha/pearls.png', width: w, height: h, fit: BoxFit.fill),
+          Positioned.fill(
+            child: CustomPaint(painter: _PearlRingPainter(gold: c.gold)),
           ),
-          if (c.isDark)
-            Positioned(
-              top: 34,
-              child: Container(
-                width: 114,
-                height: 114,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(colors: [
-                    Color.lerp(c.card, Colors.white, 0.94)!,
-                    Color.lerp(c.card, Colors.white, 0.84)!,
-                  ]),
-                ),
-              ),
-            ),
           Positioned(
-            top: 40,
+            top: s * 0.42 - 70,
             left: 0,
             right: 0,
             child: Column(
@@ -666,19 +665,19 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
                 Text('$done',
                     style: TextStyle(
                         fontFamily: 'Plex',
-                        fontSize: 56,
+                        fontSize: 90,
                         height: 1.0,
                         fontWeight: FontWeight.w700,
-                        color: c.isDark ? c.deep : c.primary,
+                        color: c.isDark ? c.deep : const Color(0xFF12365F),
                         fontFeatures: const [FontFeature.tabularFigures()])),
-                const SizedBox(height: 5),
+                const SizedBox(height: 2),
                 Text('من $target',
                     style: TextStyle(
                         fontFamily: 'Plex',
-                        fontSize: 13,
+                        fontSize: 16.5,
                         fontWeight: FontWeight.w600,
                         color: c.isDark ? c.deep.withValues(alpha: 0.75) : c.ink2)),
-                const SizedBox(height: 1),
+                const SizedBox(height: 2),
                 GestureDetector(
                   onTap: _reset,
                   child: Row(
@@ -689,22 +688,13 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
                       Text(S.t('reset_word'),
                           style: TextStyle(
                               fontFamily: 'Plex',
-                              fontSize: 11,
+                              fontSize: 12.5,
                               fontWeight: FontWeight.w600,
                               color: c.isDark ? c.deep : c.accent)),
                     ],
                   ),
                 ),
               ],
-            ),
-          ),
-          Positioned(
-            top: 112,
-            right: 0,
-            child: Transform.rotate(
-              angle: 0.08,
-              alignment: Alignment.topCenter,
-              child: Image.asset('assets/sebha/tassel.png', width: 56),
             ),
           ),
         ],
@@ -769,11 +759,11 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
 
 /// إطار ذهبي مزدوج كما في صور المستخدم.
   Widget _ornateCard(AppColors c, Widget child,
-      {double radius = 26, EdgeInsets padding = const EdgeInsets.fromLTRB(12, 10, 12, 10)}) {
+      {double radius = 26, EdgeInsets padding = const EdgeInsets.fromLTRB(10, 8, 10, 8)}) {
     return Container(
-      padding: const EdgeInsets.all(5),
+      padding: const EdgeInsets.all(4.5),
       decoration: BoxDecoration(
-        color: Color.lerp(c.card, Colors.white, c.isDark ? 0.0 : 0.30),
+        color: c.isDark ? c.card : const Color(0xFFF4F8FE),
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(color: c.gold.withValues(alpha: 0.80), width: 1.4),
         boxShadow: [
@@ -805,20 +795,32 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
               onTap: () => s.setTasbihTarget(t),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 180),
-                padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
+                padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 11),
                 decoration: BoxDecoration(
-                  color: target == t ? c.primary : c.card,
-                  borderRadius: BorderRadius.circular(18),
+                  color: target == t
+                      ? c.primary
+                      : (c.isDark ? c.card : Color.lerp(c.card, Colors.white, 0.55)),
+                  borderRadius: BorderRadius.circular(21),
                   border: Border.all(
-                      color: target == t ? c.gold : c.line,
-                      width: target == t ? 1.8 : 1.3),
+                      color: target == t
+                          ? c.gold
+                          : c.line.withValues(alpha: c.isDark ? 0.85 : 0.55),
+                      width: target == t ? 2.2 : 1.0),
+                  boxShadow: [
+                    BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.05),
+                        blurRadius: 8,
+                        offset: const Offset(0, 3)),
+                  ],
                 ),
                 child: Text('$t',
                     style: TextStyle(
                         fontFamily: 'Plex',
-                        fontSize: 15,
+                        fontSize: 17,
                         fontWeight: FontWeight.w700,
-                        color: target == t ? Colors.white : c.ink2)),
+                        color: target == t
+                            ? Colors.white
+                            : (c.isDark ? c.ink : c.ink2))),
               ),
             ),
           ),
@@ -918,9 +920,11 @@ class _MihrabPainter extends CustomPainter {
     final l = inset;
     final p = Path()
       ..moveTo(l, s.height)
-      ..lineTo(l, inset + h * 0.52)
-      ..quadraticBezierTo(l + w * 0.10, inset + h * 0.07, l + w / 2, inset)
-      ..quadraticBezierTo(l + w * 0.90, inset + h * 0.07, l + w, inset + h * 0.52)
+      ..lineTo(l, inset + h * 0.74)
+      ..cubicTo(l + w * 0.02, inset + h * 0.40, l + w * 0.30, inset + h * 0.10,
+          l + w / 2, inset)
+      ..cubicTo(l + w * 0.70, inset + h * 0.10, l + w * 0.98, inset + h * 0.40,
+          l + w, inset + h * 0.74)
       ..lineTo(l + w, s.height);
     return p;
   }
@@ -931,18 +935,252 @@ class _MihrabPainter extends CustomPainter {
       _arch(size, 0),
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.0
-        ..color = cream.withValues(alpha: 0.62),
+        ..strokeWidth = 1.3
+        ..color = cream.withValues(alpha: 0.55),
     );
     canvas.drawPath(
       _arch(size, 5),
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.0
-        ..color = gold.withValues(alpha: 0.50),
+        ..strokeWidth = 0.9
+        ..color = gold.withValues(alpha: 0.72),
     );
   }
 
   @override
   bool shouldRepaint(covariant _MihrabPainter old) => old.gold != gold || old.cream != cream;
+}
+/// حلقة اللؤلؤ والشرّابة مرسومة بالكود: لؤلؤ كرويّ بتدرّج وإضاءة، حلقة ذهبية،
+/// وشرّابة حريرية تنزل من طربوشها. لا قصّ من صورة، فلا حواف مقطوعة ولا ضباب.
+class _PearlRingPainter extends CustomPainter {
+  _PearlRingPainter({required this.gold});
+
+  final Color gold;
+
+  static const int _pearls = 30;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.width;
+    final center = Offset(s / 2, s * 0.42);
+    final rPearl = s * 0.350;
+    final rGold = s * 0.300;
+    final pearlR = s * 0.0355;
+    final gL = Color.lerp(gold, Colors.white, 0.58)!;
+    final gD = Color.lerp(gold, const Color(0xFF6B4A18), 0.42)!;
+
+    // القرص الداخلي: أبيض لؤلؤي بتدرّج ناعم.
+    final discRect = Rect.fromCircle(center: center, radius: rGold - s * 0.008);
+    canvas.drawCircle(
+      center,
+      rGold - s * 0.008,
+      Paint()
+        ..shader = const RadialGradient(
+          center: Alignment(-0.30, -0.42),
+          radius: 1.02,
+          colors: [Colors.white, Color(0xFFF6F9FC), Color(0xFFE6EDF5)],
+          stops: [0.0, 0.58, 1.0],
+        ).createShader(discRect),
+    );
+
+    // الحلقة الذهبية.
+    final ringRect = Rect.fromCircle(center: center, radius: rGold);
+    canvas.drawCircle(
+      center,
+      rGold,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = s * 0.015
+        ..shader = SweepGradient(
+          transform: const GradientRotation(-math.pi / 2),
+          colors: [gL, gold, gD, gold, gL],
+          stops: const [0.0, 0.26, 0.5, 0.74, 1.0],
+        ).createShader(ringRect),
+    );
+    canvas.drawCircle(
+      center,
+      rGold - s * 0.012,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = s * 0.0030
+        ..color = Colors.white.withValues(alpha: 0.70),
+    );
+
+    // اللؤلؤ: قوس مفتوح عند اليمين حيث الشرّابة.
+    for (var i = 0; i < _pearls; i++) {
+      final deg = 26.0 + i * (308.0 / (_pearls - 1));
+      final a = deg * math.pi / 180.0;
+      _pearl(canvas, center + Offset(math.cos(a), math.sin(a)) * rPearl, pearlR);
+    }
+
+    // الطربوش والشرّابة عند فتحة القوس.
+    final capAngle = 12 * math.pi / 180;
+    final cap = center +
+        Offset(math.cos(capAngle), math.sin(capAngle)) * (rGold + s * 0.019);
+    canvas.save();
+    canvas.translate(cap.dx, cap.dy);
+    canvas.rotate(-0.10);
+    _tassel(canvas, s, gL, gD);
+    canvas.restore();
+  }
+
+  void _pearl(Canvas canvas, Offset p, double r) {
+    // ظل ناعم يفصل اللؤلؤة عن جارتها.
+    canvas.drawCircle(
+      p + Offset(r * 0.10, r * 0.22),
+      r * 0.94,
+      Paint()
+        ..color = const Color(0xFF3A4C63).withValues(alpha: 0.18)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.20),
+    );
+    // جسم اللؤلؤة: لؤلؤة حقيقية — لمعة علوية وظل أزرق رمادي في الحافة.
+    canvas.drawCircle(
+      p,
+      r,
+      Paint()
+        ..shader = const RadialGradient(
+          center: Alignment(-0.42, -0.52),
+          radius: 1.00,
+          colors: [
+            Colors.white,
+            Color(0xFFF8FBFE),
+            Color(0xFFCFDCE9),
+            Color(0xFF7E93AB),
+          ],
+          stops: [0.0, 0.30, 0.68, 1.0],
+        ).createShader(Rect.fromCircle(center: p, radius: r)),
+    );
+    // لمعة صغيرة حادّة.
+    canvas.drawCircle(
+      p + Offset(-r * 0.36, -r * 0.44),
+      r * 0.175,
+      Paint()
+        ..color = Colors.white
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.015),
+    );
+    // انعكاس ضوء في الأسفل.
+    canvas.drawOval(
+      Rect.fromCenter(
+          center: p + Offset(r * 0.10, r * 0.48), width: r * 0.95, height: r * 0.55),
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.30)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.12),
+    );
+  }
+
+  void _tassel(Canvas canvas, double s, Color gL, Color gD) {
+    const navy = Color(0xFF12294C);
+    const navyMid = Color(0xFF1E3F70);
+    const navyHi = Color(0xFF3A6A9C);
+
+    // الطربوش: قبة ذهبية ضيقة القاع، تجلس على حلقة السبحة.
+    final bell = Path()
+      ..moveTo(-s * 0.0255, s * 0.004)
+      ..cubicTo(-s * 0.0260, -s * 0.011, -s * 0.0140, -s * 0.0205, 0, -s * 0.0205)
+      ..cubicTo(s * 0.0140, -s * 0.0205, s * 0.0260, -s * 0.011, s * 0.0255, s * 0.004)
+      ..lineTo(s * 0.0180, s * 0.026)
+      ..lineTo(-s * 0.0180, s * 0.026)
+      ..close();
+    canvas.drawPath(
+      bell,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [gL, gold, gD, gold],
+          stops: const [0.0, 0.36, 0.76, 1.0],
+        ).createShader(Rect.fromLTRB(-s * 0.026, -s * 0.021, s * 0.026, s * 0.026)),
+    );
+    // لمعة على القبة.
+    canvas.drawOval(
+      Rect.fromCenter(
+          center: Offset(-s * 0.009, -s * 0.008),
+          width: s * 0.013,
+          height: s * 0.008),
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.55)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, s * 0.002),
+    );
+    // الفصّ الأزرق.
+    canvas.drawCircle(
+      Offset(0, s * 0.001),
+      s * 0.0105,
+      Paint()
+        ..shader = const RadialGradient(
+          center: Alignment(-0.4, -0.5),
+          radius: 1.0,
+          colors: [Color(0xFF4C79B4), Color(0xFF17325A)],
+        ).createShader(
+            Rect.fromCircle(center: Offset(0, s * 0.001), radius: s * 0.0105)),
+    );
+    // طوق ذهبي عند فم الجرس.
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTRB(-s * 0.0195, s * 0.024, s * 0.0195, s * 0.036),
+        Radius.circular(s * 0.004),
+      ),
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [gL, gold, gD],
+        ).createShader(Rect.fromLTRB(-s * 0.0195, s * 0.024, s * 0.0195, s * 0.036)),
+    );
+
+    // الخيوط.
+    final topY = s * 0.035;
+    final botY = s * 0.345;
+    final wTop = s * 0.0135;
+    final wBot = s * 0.0475;
+
+    canvas.drawOval(
+      Rect.fromCenter(
+          center: Offset(0, botY + s * 0.004),
+          width: wBot * 2.1,
+          height: s * 0.018),
+      Paint()
+        ..color = const Color(0xFF2B3D55).withValues(alpha: 0.15)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, s * 0.009),
+    );
+
+    final body = Path()
+      ..moveTo(-wTop, topY)
+      ..cubicTo(-wTop - s * 0.006, s * 0.105, -wBot * 0.90, s * 0.200, -wBot, botY)
+      ..quadraticBezierTo(0, botY + s * 0.012, wBot, botY)
+      ..cubicTo(wBot * 0.92, s * 0.200, wTop + s * 0.005, s * 0.105, wTop, topY)
+      ..close();
+    canvas.drawPath(
+      body,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [navyMid, navy, const Color(0xFF0C1B33)],
+          stops: const [0.0, 0.55, 1.0],
+        ).createShader(Rect.fromLTWH(-wBot, topY, wBot * 2, botY - topY)),
+    );
+
+    const strands = 13;
+    for (var i = 0; i < strands; i++) {
+      final t = i / (strands - 1);
+      final x0 = -wTop + 2 * wTop * t;
+      final x1 = -wBot + 2 * wBot * t;
+      final bend = (t - 0.5) * s * 0.012;
+      final path = Path()
+        ..moveTo(x0, topY)
+        ..cubicTo(x0 + bend * 0.4, s * 0.110, x1 - bend, s * 0.200, x1, botY);
+      final shade = i.isEven ? navyHi : (i % 3 == 0 ? navyMid : navy);
+      canvas.drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = s * (0.0044 + 0.0020 * (1 - (t - 0.5).abs() * 2))
+          ..strokeCap = StrokeCap.round
+          ..color = shade.withValues(alpha: 0.50),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _PearlRingPainter old) => old.gold != gold;
 }
