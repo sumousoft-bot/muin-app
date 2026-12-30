@@ -42,165 +42,255 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
     final c = colorsOf(context);
     final store = AdhkarStore.instance;
     if (loading) {
-      return Center(child: CircularProgressIndicator(strokeWidth: 2, color: c.primary));
+      return Center(
+        child: CircularProgressIndicator(strokeWidth: 2, color: c.primary),
+      );
     }
 
     final q = query.trim();
     final results = q.isEmpty
         ? store.sectionsOf(group)
-        : store.sections.where((s) => s.title.contains(q) || s.items.any((i) => i.text.contains(q))).toList();
+        : store.sections
+              .where(
+                (s) =>
+                    s.title.contains(q) ||
+                    s.items.any((i) => i.text.contains(q)),
+              )
+              .toList();
 
-    return Column(
-      children: [
-        BlueHeader(
-          bottom: 12,
-          child: Row(
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(S.t('hisn_title'),
-                      style: const TextStyle(
-                          fontFamily: 'Plex', fontSize: 21, fontWeight: FontWeight.w700, color: Colors.white)),
-                  const SizedBox(height: 2),
-                  Text(S.f('hisn_sub', {'s': '${store.totalSections}', 'i': '${store.totalItems}'}),
-                      style: TextStyle(
-                          fontFamily: 'Plex',
-                          fontSize: 12,
-                          color: Colors.white.withValues(alpha: 0.9))),
-                ],
-              ),
-              const Spacer(),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.18),
-                  borderRadius: BorderRadius.circular(11),
-                ),
-                child: Row(
+    return Scaffold(
+      backgroundColor: c.bg,
+      body: Column(
+        children: [
+          BlueHeader(
+            bottom: 12,
+            child: Row(
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.check_circle_outline, size: 15, color: Colors.white),
-                    const SizedBox(width: 5),
-                    Text('${store.totalDone}',
-                        style: const TextStyle(
-                            fontFamily: 'Plex', fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
+                    Text(
+                      S.t('hisn_title'),
+                      style: const TextStyle(
+                        fontFamily: 'Plex',
+                        fontSize: 21,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      S.f('hisn_sub', {
+                        's': '${store.totalSections}',
+                        'i': '${store.totalItems}',
+                      }),
+                      style: TextStyle(
+                        fontFamily: 'Plex',
+                        fontSize: 12,
+                        color: Colors.white.withValues(alpha: 0.9),
+                      ),
+                    ),
                   ],
                 ),
-              ),
-            ],
-          ),
-        ),
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(Insets.screen, 12, Insets.screen, 16),
-            children: [
-          TextField(
-            onChanged: (v) => setState(() => query = v),
-            style: TextStyle(fontFamily: 'Plex', fontSize: 14, color: c.ink),
-            decoration: InputDecoration(
-              isDense: true,
-              hintText: S.t('search_hint'),
-              hintStyle: TextStyle(fontFamily: 'Plex', fontSize: 13, color: c.ink2),
-              prefixIcon: Icon(Icons.search, size: 19, color: c.ink2),
-              filled: true,
-              fillColor: c.card,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: BorderSide(color: c.line),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: BorderSide(color: c.line),
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          if (q.isEmpty) ...[
-            SizedBox(
-              height: 40,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: store.groups.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 8),
-                itemBuilder: (_, i) {
-                  final g = store.groups[i];
-                  final on = g == group;
-                  return GestureDetector(
-                    onTap: () => setState(() => group = g),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: on ? c.primary : c.card,
-                        borderRadius: BorderRadius.circular(13),
-                        border: Border.all(color: on ? c.primary : c.line),
-                      ),
-                      child: Text(g,
-                          style: TextStyle(
-                              fontFamily: 'Plex',
-                              fontSize: 12.5,
-                              fontWeight: on ? FontWeight.w600 : FontWeight.w400,
-                              color: on ? Colors.white : c.ink2)),
-                    ),
-                  );
-                },
-              ),
-            ),
-            const SizedBox(height: 12),
-          ],
-          if (results.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 30),
-              child: Center(
-                child: Text(S.t('no_results'), style: TextStyle(fontFamily: 'Plex', fontSize: 13, color: c.ink2)),
-              ),
-            ),
-          for (final s in results)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: GestureDetector(
-                onTap: () async {
-                  await Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => HisnSectionScreen(section: s)),
-                  );
-                  if (mounted) setState(() {});
-                },
-                child: MuinCard(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                const Spacer(),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(11),
+                  ),
                   child: Row(
                     children: [
-                      Container(
-                        width: 38,
-                        height: 38,
-                        decoration: BoxDecoration(color: c.tint, borderRadius: BorderRadius.circular(12)),
-                        child: Icon(Icons.menu_book_outlined, size: 19, color: c.accent),
+                      const Icon(
+                        Icons.check_circle_outline,
+                        size: 15,
+                        color: Colors.white,
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(s.title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                    fontFamily: 'Plex', fontSize: 14.5, fontWeight: FontWeight.w600, color: c.ink)),
-                            const SizedBox(height: 3),
-                            Text(S.f('section_meta', {'i': '${s.items.length}', 'd': '${store.doneOf(s)}'}),
-                                style: TextStyle(fontFamily: 'Plex', fontSize: 11.5, color: c.ink2)),
-                          ],
+                      const SizedBox(width: 5),
+                      Text(
+                        '${store.totalDone}',
+                        style: const TextStyle(
+                          fontFamily: 'Plex',
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
                         ),
                       ),
-                      Icon(Icons.chevron_left, size: 20, color: c.ink2),
                     ],
                   ),
                 ),
-              ),
+              ],
             ),
-            ],
           ),
-        ),
-      ],
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(
+                Insets.screen,
+                12,
+                Insets.screen,
+                16,
+              ),
+              children: [
+                TextField(
+                  onChanged: (v) => setState(() => query = v),
+                  style: TextStyle(
+                    fontFamily: 'Plex',
+                    fontSize: 14,
+                    color: c.ink,
+                  ),
+                  decoration: InputDecoration(
+                    isDense: true,
+                    hintText: S.t('search_hint'),
+                    hintStyle: TextStyle(
+                      fontFamily: 'Plex',
+                      fontSize: 13,
+                      color: c.ink2,
+                    ),
+                    prefixIcon: Icon(Icons.search, size: 19, color: c.ink2),
+                    filled: true,
+                    fillColor: c.card,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide(color: c.line),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide(color: c.line),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                if (q.isEmpty) ...[
+                  SizedBox(
+                    height: 40,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: store.groups.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 8),
+                      itemBuilder: (_, i) {
+                        final g = store.groups[i];
+                        final on = g == group;
+                        return GestureDetector(
+                          onTap: () => setState(() => group = g),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 14),
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: on ? c.primary : c.card,
+                              borderRadius: BorderRadius.circular(13),
+                              border: Border.all(
+                                color: on ? c.primary : c.line,
+                              ),
+                            ),
+                            child: Text(
+                              g,
+                              style: TextStyle(
+                                fontFamily: 'Plex',
+                                fontSize: 12.5,
+                                fontWeight: on
+                                    ? FontWeight.w600
+                                    : FontWeight.w400,
+                                color: on ? Colors.white : c.ink2,
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                if (results.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 30),
+                    child: Center(
+                      child: Text(
+                        S.t('no_results'),
+                        style: TextStyle(
+                          fontFamily: 'Plex',
+                          fontSize: 13,
+                          color: c.ink2,
+                        ),
+                      ),
+                    ),
+                  ),
+                for (final s in results)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: GestureDetector(
+                      onTap: () async {
+                        await Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => HisnSectionScreen(section: s),
+                          ),
+                        );
+                        if (mounted) setState(() {});
+                      },
+                      child: MuinCard(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 13,
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 38,
+                              height: 38,
+                              decoration: BoxDecoration(
+                                color: c.tint,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Icon(
+                                Icons.menu_book_outlined,
+                                size: 19,
+                                color: c.accent,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    s.title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontFamily: 'Plex',
+                                      fontSize: 14.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: c.ink,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    S.f('section_meta', {
+                                      'i': '${s.items.length}',
+                                      'd': '${store.doneOf(s)}',
+                                    }),
+                                    style: TextStyle(
+                                      fontFamily: 'Plex',
+                                      fontSize: 11.5,
+                                      color: c.ink2,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Icon(Icons.chevron_left, size: 20, color: c.ink2),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -243,16 +333,37 @@ class _HisnSectionScreenState extends State<HisnSectionScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: c.card,
-        title: Text(S.t('source'),
-            style: TextStyle(fontFamily: 'Plex', fontSize: 16, fontWeight: FontWeight.w600, color: c.ink)),
+        title: Text(
+          S.t('source'),
+          style: TextStyle(
+            fontFamily: 'Plex',
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: c.ink,
+          ),
+        ),
         content: SingleChildScrollView(
-          child: Text(ref,
-              style: TextStyle(fontFamily: 'Plex', fontSize: 13.5, height: 1.9, color: c.ink2)),
+          child: Text(
+            ref,
+            style: TextStyle(
+              fontFamily: 'Plex',
+              fontSize: 13.5,
+              height: 1.9,
+              color: c.ink2,
+            ),
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(S.t('close'), style: TextStyle(fontFamily: 'Plex', fontSize: 14, color: c.primary)),
+            child: Text(
+              S.t('close'),
+              style: TextStyle(
+                fontFamily: 'Plex',
+                fontSize: 14,
+                color: c.primary,
+              ),
+            ),
           ),
         ],
       ),
@@ -280,16 +391,26 @@ class _HisnSectionScreenState extends State<HisnSectionScreen> {
                       color: Colors.white.withValues(alpha: 0.16),
                       borderRadius: BorderRadius.circular(11),
                     ),
-                    child: const Icon(Icons.arrow_forward, size: 18, color: Colors.white),
+                    child: const Icon(
+                      Icons.arrow_forward,
+                      size: 18,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
                 Expanded(
-                  child: Text(s.title,
-                      textAlign: TextAlign.center,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontFamily: 'Plex', fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white)),
+                  child: Text(
+                    s.title,
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontFamily: 'Plex',
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
                 const SizedBox(width: 34),
               ],
@@ -297,67 +418,97 @@ class _HisnSectionScreenState extends State<HisnSectionScreen> {
           ),
           Expanded(
             child: ListView.builder(
-        padding: const EdgeInsets.fromLTRB(Insets.screen, 10, Insets.screen, 24),
-        itemCount: s.items.length,
-        itemBuilder: (_, i) {
-          final d = s.items[i];
-          final t = taps[i];
-          final done = t >= d.count;
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: GestureDetector(
-              onTap: () => _tap(i),
-              child: MuinCard(
-                padding: const EdgeInsets.all(15),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(d.text,
-                        style: TextStyle(
-                            fontFamily: 'Amiri',
-                            fontSize: 20,
-                            height: 2.0,
-                            color: done ? c.ink2 : c.ink)),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: done ? c.tint : c.goldTint,
-                            borderRadius: BorderRadius.circular(9),
-                          ),
-                          child: Text(
-                            done ? S.t('done') : (d.count == 1 ? S.t('once') : S.f('of_n', {'t': '$t', 'n': '${d.count}'})),
+              padding: const EdgeInsets.fromLTRB(
+                Insets.screen,
+                10,
+                Insets.screen,
+                24,
+              ),
+              itemCount: s.items.length,
+              itemBuilder: (_, i) {
+                final d = s.items[i];
+                final t = taps[i];
+                final done = t >= d.count;
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: GestureDetector(
+                    onTap: () => _tap(i),
+                    child: MuinCard(
+                      padding: const EdgeInsets.all(15),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            d.text,
                             style: TextStyle(
-                                fontFamily: 'Plex',
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w600,
-                                color: done ? c.accent : c.gold),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        if (done) Icon(Icons.check_circle, size: 16, color: c.accent),
-                        const Spacer(),
-                        if (d.ref.isNotEmpty)
-                          Flexible(
-                            child: GestureDetector(
-                              onTap: () => _showRef(context, d.ref),
-                              child: Text(d.ref,
-                                  textAlign: TextAlign.left,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(fontFamily: 'Plex', fontSize: 10.5, color: c.ink2)),
+                              fontFamily: 'Naskh',
+                              fontSize: 20,
+                              height: 2.0,
+                              color: done ? c.ink2 : c.ink,
                             ),
                           ),
-                      ],
+                          const SizedBox(height: 10),
+                          Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 9,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: done ? c.tint : c.goldTint,
+                                  borderRadius: BorderRadius.circular(9),
+                                ),
+                                child: Text(
+                                  done
+                                      ? S.t('done')
+                                      : (d.count == 1
+                                            ? S.t('once')
+                                            : S.f('of_n', {
+                                                't': '$t',
+                                                'n': '${d.count}',
+                                              })),
+                                  style: TextStyle(
+                                    fontFamily: 'Plex',
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: done ? c.accent : c.gold,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              if (done)
+                                Icon(
+                                  Icons.check_circle,
+                                  size: 16,
+                                  color: c.accent,
+                                ),
+                              const Spacer(),
+                              if (d.ref.isNotEmpty)
+                                Flexible(
+                                  child: GestureDetector(
+                                    onTap: () => _showRef(context, d.ref),
+                                    child: Text(
+                                      d.ref,
+                                      textAlign: TextAlign.left,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontFamily: 'Plex',
+                                        fontSize: 10.5,
+                                        color: c.ink2,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        },
+                  ),
+                );
+              },
             ),
           ),
         ],
