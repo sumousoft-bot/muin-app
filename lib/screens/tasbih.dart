@@ -112,10 +112,9 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
                   padding: EdgeInsets.zero,
                   child: Column(
                     children: [
-                      _sky(c),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 6),
                       _tabs(c),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 58),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: Insets.screen),
                         child: tab == 0
@@ -135,57 +134,62 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
     );
   }
 
-  // ── الرأس: رجوع، عنوان، إعدادات، وموجة ذهبية ───────────────────────────────
+  // ── الرأس: رجوع، عنوان، إعدادات، وموجة ذهبية (مرجع المستخدم ab3bb2ac) ──────
   Widget _header(BuildContext context, AppColors c) {
     final top = MediaQuery.of(context).padding.top;
-    return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        gradient: c.headerGradient,
-        borderRadius: const BorderRadius.only(
-          bottomLeft: Radius.circular(24),
-          bottomRight: Radius.circular(24),
-        ),
-      ),
-      child: Column(
+    final hh = top + 76.0;
+    const skyH = 84.0;
+    return SizedBox(
+      height: hh + skyH,
+      child: Stack(
         children: [
-          Padding(
-            padding: EdgeInsets.fromLTRB(Insets.screen, top + 8, Insets.screen, 6),
-            child: Row(
-              children: [
-                _round(Icons.arrow_forward_rounded, () => Navigator.of(context).pop()),
-                const Spacer(),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 9),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(22),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.34), width: 1.2),
+          // السماء تظهر من تحت موجة الرأس.
+          Positioned(left: 0, right: 0, top: hh - 34, height: skyH + 34, child: _skyImage(c)),
+          // الرأس مقصوص على شكل موجة.
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            height: hh + 20,
+            child: ClipPath(
+              clipper: const _HeaderWaveClipper(),
+              child: Container(
+                decoration: BoxDecoration(gradient: c.headerGradient),
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(Insets.screen, top + 6, Insets.screen, 0),
+                  child: Row(
+                    children: [
+                      _round(Icons.arrow_forward_rounded, () => Navigator.of(context).pop()),
+                      const Spacer(),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 9),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(22),
+                          border: Border.all(color: Colors.white.withValues(alpha: 0.34), width: 1.2),
+                        ),
+                        child: Text(S.t('tasbih_title'),
+                            style: const TextStyle(
+                                fontFamily: 'Plex',
+                                fontSize: 20,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white)),
+                      ),
+                      const Spacer(),
+                      _round(Icons.settings_outlined,
+                          () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MoreScreen()))),
+                    ],
                   ),
-                  child: Text(S.t('tasbih_title'),
-                      style: const TextStyle(
-                          fontFamily: 'Plex',
-                          fontSize: 20,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white)),
                 ),
-                const Spacer(),
-                _round(Icons.settings_outlined,
-                    () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MoreScreen()))),
-              ],
+              ),
             ),
           ),
-          Container(
-            height: 2.2,
-            margin: const EdgeInsets.symmetric(horizontal: 18),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(2),
-              gradient: LinearGradient(colors: [
-                c.gold.withValues(alpha: 0.0),
-                c.gold.withValues(alpha: 0.85),
-                c.gold.withValues(alpha: 0.0),
-              ]),
-            ),
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            height: hh + 20,
+            child: IgnorePointer(child: CustomPaint(painter: _WaveLinePainter(gold: c.gold))),
           ),
         ],
       ),
@@ -208,13 +212,11 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
     );
   }
 
-  // ── شريط المسجد: ملتصق بالرأس بلا فراغ ─────────────────────────────────────
-  Widget _sky(AppColors c) {
+  // ── شريط المسجد: يظهر تحت موجة الرأس ──────────────────────────────────────
+  Widget _skyImage(AppColors c) {
     final tint = Color.lerp(c.hdrMid, Colors.white, c.isDark ? 0.18 : 0.5)!;
-    return SizedBox(
-      height: 84,
-      child: ClipRect(
-        child: Stack(
+    return ClipRect(
+      child: Stack(
         fit: StackFit.expand,
         children: [
           Image.asset('assets/sebha/sky.jpg',
@@ -233,15 +235,7 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
               ),
             ),
           ),
-          Align(
-            alignment: Alignment.topCenter,
-            child: CustomPaint(
-              size: const Size(126, 84),
-              painter: _MihrabPainter(gold: c.gold, cream: Color.lerp(c.hdrMid, Colors.white, 0.86)!),
-            ),
-          ),
         ],
-        ),
       ),
     );
   }
@@ -608,15 +602,24 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
       children: [
         _ornateCard(
           c,
-          Column(
+          crown: true,
+          Stack(
             children: [
-              _plainDhikr(c, dhikr),
-              const SizedBox(height: 4),
-              _pearlRing(c, done, target),
-              const SizedBox(height: 2),
-              _targetChips(c, s, target),
-              const SizedBox(height: 8),
-              _resetPill(c),
+              Positioned.fill(
+                child: IgnorePointer(child: CustomPaint(painter: _OrnamentPainter(gold: c.gold))),
+              ),
+              Column(
+                children: [
+                  const SizedBox(height: 6),
+                  _plainDhikr(c, dhikr),
+                  const SizedBox(height: 2),
+                  _pearlRing(c, done, target),
+                  const SizedBox(height: 2),
+                  _targetChips(c, s, target),
+                  const SizedBox(height: 8),
+                  _resetPill(c),
+                ],
+              ),
             ],
           ),
         ),
@@ -643,7 +646,7 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
               fontSize: 25,
               height: 1.5,
               fontWeight: FontWeight.w700,
-              color: c.isDark ? c.deep : const Color(0xFF12365F))),
+              color: c.isDark ? Color.lerp(c.gold, Colors.white, 0.42) : const Color(0xFF12365F))),
     );
   }
 
@@ -744,8 +747,8 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
 
 /// إطار ذهبي مزدوج كما في صور المستخدم.
   Widget _ornateCard(AppColors c, Widget child,
-      {double radius = 26, EdgeInsets padding = const EdgeInsets.fromLTRB(10, 8, 10, 8)}) {
-    return Container(
+      {double radius = 26, EdgeInsets padding = const EdgeInsets.fromLTRB(10, 8, 10, 8), bool crown = false}) {
+    final card = Container(
       padding: const EdgeInsets.all(4.5),
       decoration: BoxDecoration(
         color: c.isDark ? c.card : const Color(0xFFF4F8FE),
@@ -766,6 +769,26 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
         ),
         child: child,
       ),
+    );
+    if (!crown) return card;
+    return Stack(
+      clipBehavior: Clip.none,
+      alignment: Alignment.topCenter,
+      children: [
+        card,
+        Positioned(
+          top: -57,
+          child: IgnorePointer(
+            child: CustomPaint(
+              size: const Size(134, 58),
+              painter: _MihrabPainter(
+                gold: c.gold,
+                cream: Color.lerp(c.gold, Colors.white, 0.55)!,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -920,6 +943,97 @@ class _CordPainter extends CustomPainter {
   @override
   bool shouldRepaint(_CordPainter old) => old.c != c || old.slope != slope;
 }
+/// مسار موجة أسفل الرأس: قمّتان هادئتان كما في مرجع المستخدم.
+Path _headerWavePath(Size s) {
+  final w = s.width;
+  final y = s.height - 20;
+  return Path()
+    ..moveTo(0, 0)
+    ..lineTo(w, 0)
+    ..lineTo(w, y - w * 0.008)
+    ..cubicTo(w * 0.80, y + w * 0.026, w * 0.60, y + w * 0.030, w * 0.42, y + w * 0.004)
+    ..cubicTo(w * 0.26, y - w * 0.022, w * 0.14, y - w * 0.012, 0, y + w * 0.018)
+    ..close();
+}
+
+class _HeaderWaveClipper extends CustomClipper<Path> {
+  const _HeaderWaveClipper();
+
+  @override
+  Path getClip(Size size) => _headerWavePath(size);
+
+  @override
+  bool shouldReclip(covariant _HeaderWaveClipper old) => false;
+}
+
+/// الخط الذهبي الرفيع على حدّ الموجة.
+class _WaveLinePainter extends CustomPainter {
+  _WaveLinePainter({required this.gold});
+
+  final Color gold;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final y = size.height - 20;
+    final p = Path()
+      ..moveTo(0, y + w * 0.018)
+      ..cubicTo(w * 0.14, y - w * 0.012, w * 0.26, y - w * 0.022, w * 0.42, y + w * 0.004)
+      ..cubicTo(w * 0.60, y + w * 0.030, w * 0.80, y + w * 0.026, w, y - w * 0.008);
+    canvas.drawPath(
+      p,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.1
+        ..strokeCap = StrokeCap.round
+        ..shader = LinearGradient(
+          colors: [
+            Color.lerp(gold, Colors.white, 0.45)!,
+            gold,
+            Color.lerp(gold, const Color(0xFF6B4A18), 0.35)!,
+            gold,
+          ],
+        ).createShader(Rect.fromLTWH(0, y - w * 0.03, w, w * 0.08)),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _WaveLinePainter old) => old.gold != gold;
+}
+
+/// زخرفة خلفية باهتة جداً داخل البطاقة (كما في مرجعه).
+class _OrnamentPainter extends CustomPainter {
+  _OrnamentPainter({required this.gold});
+
+  final Color gold;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = Offset(size.width / 2, size.height * 0.40);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.9
+      ..color = gold.withValues(alpha: 0.055);
+    // وريدة من ٨ بتلات.
+    for (var i = 0; i < 8; i++) {
+      final a = i * math.pi / 4;
+      canvas.save();
+      canvas.translate(c.dx, c.dy);
+      canvas.rotate(a);
+      canvas.drawOval(
+        Rect.fromCenter(center: Offset(0, -size.width * 0.17), width: size.width * 0.20, height: size.width * 0.30),
+        paint,
+      );
+      canvas.restore();
+    }
+    canvas.drawCircle(c, size.width * 0.07, paint);
+    canvas.drawCircle(c, size.width * 0.13, paint..color = gold.withValues(alpha: 0.035));
+  }
+
+  @override
+  bool shouldRepaint(covariant _OrnamentPainter old) => old.gold != gold;
+}
+
 /// قوس المحراب الذي يعلو بطاقة السبحة في صوره.
 class _MihrabPainter extends CustomPainter {
   _MihrabPainter({required this.gold, required this.cream});
