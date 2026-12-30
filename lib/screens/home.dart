@@ -19,6 +19,9 @@ import 'trouble.dart';
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, this.onOpenTab});
 
+  /// ساعة قابلة للتثبيت في الاختبارات، حتى لا تتغيّر صورة الرئيسية مع الوقت.
+  static DateTime Function() clock = DateTime.now;
+
   /// للتنقل بين أقسام الشريط السفلي من بطاقات الرئيسية.
   final ValueChanged<int>? onOpenTab;
 
@@ -28,13 +31,13 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   Timer? _ticker;
-  DateTime now = DateTime.now();
+  DateTime now = HomeScreen.clock();
 
   @override
   void initState() {
     super.initState();
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() => now = DateTime.now());
+      if (mounted) setState(() => now = HomeScreen.clock());
     });
   }
 

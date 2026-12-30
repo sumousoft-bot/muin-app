@@ -57,6 +57,8 @@ Future<void> _loadFonts() async {
 
 void main() {
   setUpAll(() async {
+    // وقت ثابت: صورة الرئيسية تعرض الساعة والصلاة القادمة، فتتغيّر مع الوقت.
+    HomeScreen.clock = () => DateTime(2026, 12, 30, 12, 30);
     await _loadFonts();
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await AppState.instance.load();

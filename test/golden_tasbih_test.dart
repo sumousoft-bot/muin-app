@@ -99,5 +99,6 @@ void main() {
     await shot(tester, 'tasbih_blue', 'blue', false);
     await shot(tester, 'tasbih_counter_blue', 'blue', false, counter: true);
     await shot(tester, 'tasbih_purple_dark', 'purple', true);
+    await shot(tester, 'tasbih_counter_dark', 'purple', true, counter: true);
   });
 }

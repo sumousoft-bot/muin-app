@@ -175,6 +175,7 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
               ],
             ),
           ),
+          Container(height: 1.4, color: c.gold.withValues(alpha: 0.55)),
           SizedBox(
             height: 18,
             width: double.infinity,
@@ -224,6 +225,13 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
                 stops: const [0.55, 1.0],
                 colors: [c.bg.withValues(alpha: 0), c.bg],
               ),
+            ),
+          ),
+          Align(
+            alignment: Alignment.topCenter,
+            child: CustomPaint(
+              size: const Size(150, 74),
+              painter: _MihrabPainter(gold: c.gold, cream: Color.lerp(c.hdrMid, Colors.white, 0.86)!),
             ),
           ),
         ],
@@ -326,8 +334,35 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
     );
   }
 
-  Widget _hadithCard(AppColors c, _Dhikr dhikr) {
+  Widget _hadithCard(AppColors c, _Dhikr dhikr, {bool compact = false}) {
     if (dhikr.virtues.isEmpty) return const SizedBox.shrink();
+    if (compact && !virtueOpen) {
+      return GestureDetector(
+        onTap: () => setState(() => virtueOpen = true),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            color: c.card,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: c.gold.withValues(alpha: 0.45)),
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.auto_stories_outlined, size: 17, color: c.accent),
+              const SizedBox(width: 7),
+              Text(S.t('virtue_title'),
+                  style: TextStyle(
+                      fontFamily: 'Plex',
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                      color: c.ink)),
+              const Spacer(),
+              Icon(Icons.keyboard_arrow_down_rounded, size: 20, color: c.ink2),
+            ],
+          ),
+        ),
+      );
+    }
     return Container(
       decoration: BoxDecoration(
         color: c.card,
@@ -416,10 +451,13 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               gradient: RadialGradient(colors: [
-                Color.lerp(c.card, Colors.white, 0.35)!,
-                Color.lerp(c.tint, Colors.white, 0.25)!,
+                Color.lerp(c.card, Colors.white, c.isDark ? 0.82 : 0.35)!,
+                Color.lerp(c.tint, Colors.white, c.isDark ? 0.70 : 0.25)!,
               ]),
-              border: Border.all(color: c.primary.withValues(alpha: 0.85), width: 3),
+              border: Border.all(
+                  color: (c.isDark ? Color.lerp(c.primary, Colors.white, 0.30)! : c.primary)
+                      .withValues(alpha: 0.85),
+                  width: 3),
               boxShadow: [
                 BoxShadow(
                     color: c.primary.withValues(alpha: 0.20),
@@ -436,7 +474,7 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
                         fontSize: 52,
                         height: 1.0,
                         fontWeight: FontWeight.w700,
-                        color: c.primary,
+                        color: c.isDark ? c.deep : c.primary,
                         fontFeatures: const [FontFeature.tabularFigures()])),
                 const SizedBox(height: 4),
                 GestureDetector(
@@ -530,14 +568,14 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
       child: Container(
         height: 44,
         decoration: BoxDecoration(
-          color: c.card,
+          color: Color.lerp(c.card, Colors.white, c.isDark ? 0.0 : 0.30),
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: c.line),
+          border: Border.all(color: c.gold.withValues(alpha: 0.75), width: 1.3),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.refresh_rounded, size: 18, color: c.primary),
+            Icon(Icons.swap_horiz_rounded, size: 19, color: c.primary),
             const SizedBox(width: 8),
             Text('تغيير الذكر',
                 style: TextStyle(
@@ -555,18 +593,25 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
   Widget _counterTab(AppColors c, AppState s, _Dhikr dhikr, int target, int done) {
     return Column(
       children: [
-        _plainDhikr(c, dhikr),
-        if (dhikr.virtues.isNotEmpty) ...[
-          const SizedBox(height: 10),
-          _hadithCard(c, dhikr),
-        ],
-        const SizedBox(height: 4),
-        _pearlRing(c, done),
+        _ornateCard(
+          c,
+          Column(
+            children: [
+              _plainDhikr(c, dhikr),
+              const SizedBox(height: 4),
+              _pearlRing(c, done, target),
+              const SizedBox(height: 10),
+              _targetChips(c, s, target),
+            ],
+          ),
+        ),
         const SizedBox(height: 8),
-        _targetChips(c, s, target),
-        const SizedBox(height: 12),
+        if (dhikr.virtues.isNotEmpty) ...[
+          _hadithCard(c, dhikr, compact: true),
+          const SizedBox(height: 8),
+        ],
         _pressCard(c),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         _changeDhikr(c),
       ],
     );
@@ -583,55 +628,84 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
             color: c.primary));
   }
 
-  Widget _pearlRing(AppColors c, int done) {
-    return Container(
-      height: 218,
-      decoration: BoxDecoration(
-        gradient: RadialGradient(colors: [
-          Color.lerp(c.tint, Colors.white, 0.45)!,
-          Color.lerp(c.tint, Colors.white, 0.10)!,
-        ]),
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: c.gold.withValues(alpha: 0.30)),
-      ),
+  Widget _pearlRing(AppColors c, int done, int target) {
+    const w = 244.0;
+    const h = 182.0;
+    return SizedBox(
+      width: 262,
+      height: 202,
       child: Stack(
-        alignment: Alignment.center,
+        clipBehavior: Clip.none,
+        alignment: Alignment.topCenter,
         children: [
-          Image.asset('assets/sebha/pearls.png', width: 250),
           Positioned(
-            right: 8,
-            top: 80,
-            child: Image.asset('assets/sebha/tassel.png', width: 58),
+            top: 0,
+            child: Image.asset('assets/sebha/pearls.png', width: w, height: h, fit: BoxFit.fill),
           ),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('$done',
-                  style: TextStyle(
-                      fontFamily: 'Plex',
-                      fontSize: 62,
-                      height: 1.0,
-                      fontWeight: FontWeight.w700,
-                      color: c.primary,
-                      fontFeatures: const [FontFeature.tabularFigures()])),
-              const SizedBox(height: 4),
-              GestureDetector(
-                onTap: _reset,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.refresh_rounded, size: 15, color: c.accent),
-                    const SizedBox(width: 4),
-                    Text(S.t('reset_word'),
-                        style: TextStyle(
-                            fontFamily: 'Plex',
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
-                            color: c.accent)),
-                  ],
+          if (c.isDark)
+            Positioned(
+              top: 34,
+              child: Container(
+                width: 114,
+                height: 114,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(colors: [
+                    Color.lerp(c.card, Colors.white, 0.94)!,
+                    Color.lerp(c.card, Colors.white, 0.84)!,
+                  ]),
                 ),
               ),
-            ],
+            ),
+          Positioned(
+            top: 40,
+            left: 0,
+            right: 0,
+            child: Column(
+              children: [
+                Text('$done',
+                    style: TextStyle(
+                        fontFamily: 'Plex',
+                        fontSize: 56,
+                        height: 1.0,
+                        fontWeight: FontWeight.w700,
+                        color: c.isDark ? c.deep : c.primary,
+                        fontFeatures: const [FontFeature.tabularFigures()])),
+                const SizedBox(height: 5),
+                Text('من $target',
+                    style: TextStyle(
+                        fontFamily: 'Plex',
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: c.isDark ? c.deep.withValues(alpha: 0.75) : c.ink2)),
+                const SizedBox(height: 1),
+                GestureDetector(
+                  onTap: _reset,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.refresh_rounded, size: 13, color: c.isDark ? c.deep : c.accent),
+                      const SizedBox(width: 3),
+                      Text(S.t('reset_word'),
+                          style: TextStyle(
+                              fontFamily: 'Plex',
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: c.isDark ? c.deep : c.accent)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Positioned(
+            top: 112,
+            right: 0,
+            child: Transform.rotate(
+              angle: 0.08,
+              alignment: Alignment.topCenter,
+              child: Image.asset('assets/sebha/tassel.png', width: 56),
+            ),
           ),
         ],
       ),
@@ -641,40 +715,81 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
   Widget _pressCard(AppColors c) {
     return GestureDetector(
       onTap: _tap,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 18),
-        decoration: BoxDecoration(
-          color: c.card,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: c.gold.withValues(alpha: 0.35)),
-          boxShadow: [
-            BoxShadow(
-                color: Colors.black.withValues(alpha: c.isDark ? 0.3 : 0.06),
-                blurRadius: 16,
-                offset: const Offset(0, 6)),
-          ],
-        ),
-        child: Column(
-          children: [
-            Container(
-              width: 50,
-              height: 50,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: c.primary.withValues(alpha: 0.10),
+      child: _ornateCard(
+        c,
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Column(
+            children: [
+              Container(
+                width: 62,
+                height: 62,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: c.primary.withValues(alpha: 0.11),
+                ),
+                child: Icon(Icons.touch_app_rounded, size: 32, color: c.primary),
               ),
-              child: Icon(Icons.touch_app_rounded, size: 26, color: c.primary),
-            ),
-            const SizedBox(height: 8),
-            Text('اضغط للتسبيح',
-                style: TextStyle(
-                    fontFamily: 'Plex',
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                    color: c.primary)),
-          ],
+              const SizedBox(height: 9),
+              Text('اضغط للتسبيح',
+                  style: TextStyle(
+                      fontFamily: 'Plex',
+                      fontSize: 17.5,
+                      fontWeight: FontWeight.w700,
+                      color: c.primary)),
+              const SizedBox(height: 7),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(width: 46, height: 1, color: c.gold.withValues(alpha: 0.45)),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    child: Transform.rotate(
+                      angle: 0.785,
+                      child: Container(
+                          width: 5, height: 5, color: c.gold.withValues(alpha: 0.75)),
+                    ),
+                  ),
+                  Container(width: 46, height: 1, color: c.gold.withValues(alpha: 0.45)),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text('بكل سهولة وسلاسة',
+                  style: TextStyle(
+                      fontFamily: 'Plex',
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w500,
+                      color: c.ink2)),
+            ],
+          ),
         ),
+      ),
+    );
+  }
+
+/// إطار ذهبي مزدوج كما في صور المستخدم.
+  Widget _ornateCard(AppColors c, Widget child,
+      {double radius = 26, EdgeInsets padding = const EdgeInsets.fromLTRB(12, 10, 12, 10)}) {
+    return Container(
+      padding: const EdgeInsets.all(5),
+      decoration: BoxDecoration(
+        color: Color.lerp(c.card, Colors.white, c.isDark ? 0.0 : 0.30),
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(color: c.gold.withValues(alpha: 0.80), width: 1.4),
+        boxShadow: [
+          BoxShadow(
+              color: Colors.black.withValues(alpha: c.isDark ? 0.30 : 0.07),
+              blurRadius: 18,
+              offset: const Offset(0, 7)),
+        ],
+      ),
+      child: Container(
+        padding: padding,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(radius - 5),
+          border: Border.all(color: c.gold.withValues(alpha: 0.45), width: 1.0),
+        ),
+        child: child,
       ),
     );
   }
@@ -694,7 +809,9 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
                 decoration: BoxDecoration(
                   color: target == t ? c.primary : c.card,
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: target == t ? c.primary : c.line, width: 1.3),
+                  border: Border.all(
+                      color: target == t ? c.gold : c.line,
+                      width: target == t ? 1.8 : 1.3),
                 ),
                 child: Text('$t',
                     style: TextStyle(
@@ -788,4 +905,44 @@ class _CordPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_CordPainter old) => old.c != c || old.slope != slope;
+}
+/// قوس المحراب الذي يعلو بطاقة السبحة في صوره.
+class _MihrabPainter extends CustomPainter {
+  _MihrabPainter({required this.gold, required this.cream});
+  final Color gold;
+  final Color cream;
+
+  Path _arch(Size s, double inset) {
+    final w = s.width - inset * 2;
+    final h = s.height - inset;
+    final l = inset;
+    final p = Path()
+      ..moveTo(l, s.height)
+      ..lineTo(l, inset + h * 0.52)
+      ..quadraticBezierTo(l + w * 0.10, inset + h * 0.07, l + w / 2, inset)
+      ..quadraticBezierTo(l + w * 0.90, inset + h * 0.07, l + w, inset + h * 0.52)
+      ..lineTo(l + w, s.height);
+    return p;
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawPath(
+      _arch(size, 0),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.0
+        ..color = cream.withValues(alpha: 0.62),
+    );
+    canvas.drawPath(
+      _arch(size, 5),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.0
+        ..color = gold.withValues(alpha: 0.50),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _MihrabPainter old) => old.gold != gold || old.cream != cream;
 }
