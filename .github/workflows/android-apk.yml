@@ -168,8 +168,8 @@ jobs:
             (adb -s emulator-5554 logcat -v time -s flutter:V AndroidRuntime:E ActivityManager:I ActivityTaskManager:I DEBUG:* lowmemorykiller:V > logs/logcat-live.txt 2>&1 &)
             flutter test integration_test/flows_a_test.dart -d emulator-5554 --reporter expanded > logs/flows-a.log 2>&1
             A=$?
-            adb -s emulator-5554 logcat -d -t 500 > logs/logcat-a.txt 2>&1
-            adb -s emulator-5554 shell "dumpsys activity processes | grep -i muin" > logs/state-a.txt 2>&1
+            adb -s emulator-5554 logcat -d -t 500 > logs/logcat-a.txt 2>&1 || true
+            adb -s emulator-5554 shell "dumpsys activity processes | grep -i muin" > logs/state-a.txt 2>&1 || true
             flutter test integration_test/flows_b_test.dart -d emulator-5554 --reporter expanded > logs/flows-b.log 2>&1
             B=$?
             echo "flows-a exit=$A flows-b exit=$B"
