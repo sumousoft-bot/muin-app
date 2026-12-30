@@ -139,8 +139,8 @@ void main() {
     await tester.tap(find.text('اضغط للتسبيح'), warnIfMissed: false);
     await settle(tester);
     expect(AppState.instance.tasbihCount, before + 2, reason: 'عدّاد السبحة لا يزيد');
-    // أزرار الهدف (33/99/100) في تبويب العداد.
-    await tapTab(tester, 'العداد');
+    // أزرار الهدف (33/99/100) في تبويب العداد (تبويبات شاشة السبحة، لا الشريط السفلي).
+    await tapText(tester, 'العداد');
     await settle(tester, 300);
     await tapText(tester, '99');
     expect(AppState.instance.tasbihTarget, 99);

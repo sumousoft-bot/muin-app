@@ -320,7 +320,7 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
         Text(dhikr.text,
             textAlign: TextAlign.center,
             style: TextStyle(
-                fontFamily: 'Amiri',
+                fontFamily: 'Naskh',
                 fontSize: 22,
                 height: 1.5,
                 fontWeight: FontWeight.w700,
@@ -408,7 +408,7 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
                   Text(v.text,
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                          fontFamily: 'Amiri', fontSize: 16, height: 1.7, color: c.ink)),
+                          fontFamily: 'Naskh', fontSize: 16, height: 1.7, color: c.ink)),
                   const SizedBox(height: 3),
                   Text(v.source,
                       textAlign: TextAlign.center,
@@ -613,8 +613,10 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
               _plainDhikr(c, dhikr),
               const SizedBox(height: 4),
               _pearlRing(c, done, target),
-              const SizedBox(height: 10),
+              const SizedBox(height: 2),
               _targetChips(c, s, target),
+              const SizedBox(height: 8),
+              _resetPill(c),
             ],
           ),
         ),
@@ -637,8 +639,8 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
           maxLines: 1,
           textAlign: TextAlign.center,
           style: TextStyle(
-              fontFamily: 'Amiri',
-              fontSize: 23,
+              fontFamily: 'Naskh',
+              fontSize: 25,
               height: 1.5,
               fontWeight: FontWeight.w700,
               color: c.isDark ? c.deep : const Color(0xFF12365F))),
@@ -649,7 +651,7 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
     const s = 300.0;
     return SizedBox(
       width: s,
-      height: s * 0.88,
+      height: s * 0.84,
       child: Stack(
         alignment: Alignment.topCenter,
         children: [
@@ -677,23 +679,6 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
                         fontSize: 16.5,
                         fontWeight: FontWeight.w600,
                         color: c.isDark ? c.deep.withValues(alpha: 0.75) : c.ink2)),
-                const SizedBox(height: 2),
-                GestureDetector(
-                  onTap: _reset,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.refresh_rounded, size: 13, color: c.isDark ? c.deep : c.accent),
-                      const SizedBox(width: 3),
-                      Text(S.t('reset_word'),
-                          style: TextStyle(
-                              fontFamily: 'Plex',
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w600,
-                              color: c.isDark ? c.deep : c.accent)),
-                    ],
-                  ),
-                ),
               ],
             ),
           ),
@@ -780,6 +765,33 @@ class _TasbihScreenState extends State<TasbihScreen> with SingleTickerProviderSt
           border: Border.all(color: c.gold.withValues(alpha: 0.45), width: 1.0),
         ),
         child: child,
+      ),
+    );
+  }
+
+  Widget _resetPill(AppColors c) {
+    return GestureDetector(
+      onTap: _reset,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        decoration: BoxDecoration(
+          color: c.isDark ? c.card : Colors.white.withValues(alpha: 0.75),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: c.line.withValues(alpha: c.isDark ? 0.8 : 0.5)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.refresh_rounded, size: 14, color: c.isDark ? c.ink2 : c.accent),
+            const SizedBox(width: 4),
+            Text(S.t('reset_word'),
+                style: TextStyle(
+                    fontFamily: 'Plex',
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: c.isDark ? c.ink2 : c.accent)),
+          ],
+        ),
       ),
     );
   }
@@ -965,7 +977,7 @@ class _PearlRingPainter extends CustomPainter {
     final center = Offset(s / 2, s * 0.42);
     final rPearl = s * 0.339;
     final rGold = s * 0.300;
-    final pearlR = s * 0.0325;
+    final pearlR = s * 0.0358;
     final gL = Color.lerp(gold, Colors.white, 0.58)!;
     final gD = Color.lerp(gold, const Color(0xFF6B4A18), 0.42)!;
 
@@ -1132,7 +1144,7 @@ class _PearlRingPainter extends CustomPainter {
 
     // الخيوط.
     final topY = s * 0.035;
-    final botY = s * 0.360;
+    final botY = s * 0.385;
     final wTop = s * 0.0145;
     final wBot = s * 0.0600;
 
