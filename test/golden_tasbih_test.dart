@@ -44,10 +44,10 @@ Future<void> _loadFonts() async {
   }
   await plex.load();
 
-  final amiri = FontLoader('Amiri');
-  amiri.addFont(read('assets/fonts/Amiri-Regular.ttf'));
-  amiri.addFont(read('assets/fonts/Amiri-Bold.ttf'));
-  await amiri.load();
+  final naskh = FontLoader('Naskh');
+  naskh.addFont(read('assets/fonts/ScheherazadeNew-Regular.ttf'));
+  naskh.addFont(read('assets/fonts/ScheherazadeNew-Bold.ttf'));
+  await naskh.load();
 
   final icons = FontLoader('MaterialIcons');
   for (final path in globIcons()) {

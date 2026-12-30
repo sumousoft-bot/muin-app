@@ -37,6 +37,12 @@ flutter:
     - assets/art/
     - assets/sebha/
   fonts:
+    - family: Naskh
+      fonts:
+        - asset: assets/fonts/ScheherazadeNew-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/ScheherazadeNew-Bold.ttf
+          weight: 700
     - family: Plex
       fonts:
         - asset: assets/fonts/IBMPlexSansArabic-Regular.ttf
@@ -46,10 +52,4 @@ flutter:
         - asset: assets/fonts/IBMPlexSansArabic-SemiBold.ttf
           weight: 600
         - asset: assets/fonts/IBMPlexSansArabic-Bold.ttf
-          weight: 700
-    - family: Amiri
-      fonts:
-        - asset: assets/fonts/Amiri-Regular.ttf
-          weight: 400
-        - asset: assets/fonts/Amiri-Bold.ttf
           weight: 700

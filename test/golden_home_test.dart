@@ -44,9 +44,9 @@ Future<void> _loadFonts() async {
   }
   await plex.load();
 
-  final amiri = FontLoader('Amiri');
-  amiri.addFont(read('assets/fonts/Amiri-Regular.ttf'));
-  await amiri.load();
+  final naskh = FontLoader('Naskh');
+  naskh.addFont(read('assets/fonts/ScheherazadeNew-Regular.ttf'));
+  await naskh.load();
 
   final icons = FontLoader('MaterialIcons');
   for (final path in globIcons()) {
